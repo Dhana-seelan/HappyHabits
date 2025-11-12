@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}Meditation - HappyHabits{% endblock %}
+
+{% block content %}
+<div class="meditation-page">
+    <div class="page-header">
+        <h1>Meditation Center</h1>
+        <p>Find your inner peace through guided meditation</p>
+    </div>
+
+    <!-- Meditation Timer -->
+    <div class="meditation-timer">
+        <h2>Meditation Timer</h2>
+        <div class="timer-display">
+            <div class="timer-circle">
+                <span class="meditation-timer">00:00</span>
+            </div>
+        </div>
+        <div class="meditation-controls">
+            <button class="btn btn-primary" onclick="startMeditation(5)">
+                <i class="fas fa-play"></i>
+                5 Minutes
+            </button>
+            <button class="btn btn-primary" onclick="startMeditation(10)">
+                <i class="fas fa-play"></i>
+                10 Minutes
+            </button>
+            <button class="btn btn-primary" onclick="startMeditation(15)">
+                <i class="fas fa-play"></i>
+                15 Minutes
+            </button>
+        </div>
+    </div>
+
+    <!-- Guided Sessions -->
+    <div class="meditation-sessions">
+        <h2>Guided Sessions</h2>
+        <div class="sessions-grid">
+            <div class="session-card">
+                <div class="session-image">
+                    <i class="fas fa-leaf"></i>
+                </div>
+                <div class="session-content">
+                    <h3>Mindful Breathing</h3>
+                    <p>Focus on your breath to center your mind</p>
+                    <div class="session-duration">10 minutes</div>
+                </div>
+            </div>
+            
+            <div class="session-card">
+                <div class="session-image">
+                    <i class="fas fa-mountain"></i>
+                </div>
+                <div class="session-content">
+                    <h3>Body Scan</h3>
+                    <p>Progressive relaxation from head to toe</p>
+                    <div class="session-duration">15 minutes</div>
+                </div>
+            </div>
+            
+            <div class="session-card">
+                <div class="session-image">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <div class="session-content">
+                    <h3>Loving Kindness</h3>
+                    <p>Cultivate compassion for yourself and others</p>
+                    <div class="session-duration">12 minutes</div>
+                </div>
+            </div>
+            
+            <div class="session-card">
+                <div class="session-image">
+                    <i class="fas fa-sun"></i>
+                </div>
+                <div class="session-content">
+                    <h3>Morning Energy</h3>
+                    <p>Start your day with positive intention</p>
+                    <div class="session-duration">8 minutes</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.meditation-page {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.meditation-timer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.timer-display {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.timer-circle {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: var(--shadow);
+}
+
+.meditation-timer {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent-primary);
+    margin-bottom: 0.5rem;
+    font-family: 'Courier New', monospace;
+}
+
+.meditation-controls {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.meditation-sessions h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 1.5rem;
+}
+
+.sessions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+}
+
+.session-card {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    text-align: center;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+}
+
+.session-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.session-image {
+    margin-bottom: 1rem;
+}
+
+.session-image i {
+    font-size: 2rem;
+    color: var(--accent-primary);
+}
+
+.session-content h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.session-content p {
+    color: var(--text-secondary);
+    margin-bottom: 1rem;
+}
+
+.session-duration {
+    background-color: var(--accent-primary);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 1rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+</style>
+{% endblock %}

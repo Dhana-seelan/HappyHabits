@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome to HappyHabits{% endblock %}
+
+{% block content %}
+<div class="landing-page">
+    <div class="landing-content">
+        <div class="landing-logo">
+            <i class="fas fa-heart"></i>
+        </div>
+        <h1>HappyHabits</h1>
+        <p>Transform your mental health through positive habits, mindfulness, and community support. Start your wellness journey today.</p>
+        
+        <div class="landing-actions">
+            <a href="{{ url_for('signup') }}" class="btn btn-primary">
+                <i class="fas fa-user-plus"></i>
+                Get Started
+            </a>
+            <a href="{{ url_for('login') }}" class="btn btn-secondary">
+                <i class="fas fa-sign-in-alt"></i>
+                Sign In
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

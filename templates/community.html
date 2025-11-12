@@ -1,0 +1,491 @@
+{% extends "base.html" %}
+
+{% block title %}Community - HappyHabits + GreenQuest{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="community-header">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1 class="h3 fw-bold mb-2">
+                            <i class="fas fa-users text-primary me-2"></i>Community
+                        </h1>
+                        <p class="text-muted mb-0">Connect, support, and grow together on your wellness journey</p>
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#postModal">
+                            <i class="fas fa-plus me-1"></i>Share Inspiration
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Community Stats -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-users fa-2x text-primary mb-2"></i>
+                    <h4 class="fw-bold">2,847</h4>
+                    <p class="text-muted mb-0">Active Members</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-comments fa-2x text-success mb-2"></i>
+                    <h4 class="fw-bold">156</h4>
+                    <p class="text-muted mb-0">Posts Today</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-heart fa-2x text-danger mb-2"></i>
+                    <h4 class="fw-bold">1,234</h4>
+                    <p class="text-muted mb-0">Support Given</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="row">
+        <!-- Community Feed -->
+        <div class="col-lg-8">
+            <!-- User Challenges -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-trophy text-warning me-2"></i>Community Challenges
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if challenges %}
+                        <div class="row g-3">
+                            {% for challenge in challenges %}
+                            <div class="col-md-6">
+                                <div class="challenge-card" data-challenge-id="{{ challenge.id }}">
+                                    <div class="challenge-icon">
+                                        <i class="fas {{ challenge.icon }} text-{{ challenge.color }}"></i>
+                                    </div>
+                                    <div class="challenge-content">
+                                        <h6>{{ challenge.title }}</h6>
+                                        <p class="small text-muted">{{ challenge.description }}</p>
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <small class="text-{{ challenge.color }}">
+                                                <i class="fas fa-users me-1"></i>
+                                                <span class="participant-count">{{ challenge.participant_count }}</span> participants
+                                            </small>
+                                            <small class="text-muted">
+                                                <i class="fas fa-calendar me-1"></i>{{ challenge.duration_days }} days
+                                            </small>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <small class="text-warning">
+                                                <i class="fas fa-coins me-1"></i>{{ challenge.coin_reward }} coins
+                                            </small>
+                                            {% if challenge.user_joined %}
+                                                <button class="btn btn-{{ challenge.color }} btn-sm challenge-btn" 
+                                                        data-challenge-id="{{ challenge.id }}"
+                                                        data-action="leave">
+                                                    <i class="fas fa-check me-1"></i>Joined
+                                                </button>
+                                            {% else %}
+                                                <button class="btn btn-outline-{{ challenge.color }} btn-sm challenge-btn" 
+                                                        data-challenge-id="{{ challenge.id }}"
+                                                        data-action="join">
+                                                    Join
+                                                </button>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-trophy fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No active challenges at the moment. Check back soon!</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Community Posts -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-comments text-primary me-2"></i>Community Feed
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if posts %}
+                        <div class="community-posts">
+                            {% for post in posts %}
+                            <div class="post-item">
+                                <div class="post-header">
+                                    <div class="post-avatar">
+                                        <i class="fas fa-user-circle fa-2x text-primary"></i>
+                                    </div>
+                                    <div class="post-info">
+                                        <h6 class="mb-0">{{ post.full_name or post.username }}</h6>
+                                        <small class="text-muted">
+                                            <i class="fas fa-clock me-1"></i>
+                                            {{ post.created_at.split(' ')[0] }}
+                                        </small>
+                                    </div>
+                                    <div class="post-type">
+                                        <span class="badge bg-{{ 'primary' if post.post_type == 'inspiration' else 'success' }}">
+                                            {{ post.post_type.title() }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="post-content">
+                                    <p>{{ post.content }}</p>
+                                </div>
+                                <div class="post-actions">
+                                    <button class="btn btn-outline-danger btn-sm like-btn" data-post-id="{{ post.id }}">
+                                        <i class="fas fa-heart me-1"></i>
+                                        <span class="like-count">{{ post.likes }}</span>
+                                    </button>
+                                    <button class="btn btn-outline-primary btn-sm">
+                                        <i class="fas fa-comment me-1"></i>Reply
+                                    </button>
+                                    <button class="btn btn-outline-secondary btn-sm">
+                                        <i class="fas fa-share me-1"></i>Share
+                                    </button>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-comments fa-3x text-muted mb-3"></i>
+                            <h6>No posts yet</h6>
+                            <p class="text-muted">Be the first to share some inspiration!</p>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#postModal">
+                                <i class="fas fa-plus me-1"></i>Create First Post
+                            </button>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Community Leaderboard -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-trophy text-warning me-2"></i>Community Leaders
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if leaderboard %}
+                        <div class="leaderboard-list">
+                            {% for user in leaderboard %}
+                            <div class="leaderboard-item">
+                                <div class="rank-badge">
+                                    {% if loop.index <= 3 %}
+                                        <i class="fas fa-medal text-{{ 'warning' if loop.index == 1 else 'secondary' if loop.index == 2 else 'warning' }}"></i>
+                                    {% else %}
+                                        <span class="rank-number">{{ loop.index }}</span>
+                                    {% endif %}
+                                </div>
+                                <div class="user-info">
+                                    <span class="username">{{ user.username }}</span>
+                                    <small class="text-muted">Level {{ user.level }}</small>
+                                </div>
+                                <div class="points">
+                                    <span class="badge bg-primary">{{ user.total_points }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-3">
+                            <i class="fas fa-trophy fa-2x text-muted mb-2"></i>
+                            <p class="small text-muted">No leaders yet!</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Help Others Section -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-hands-helping text-success me-2"></i>Help Others
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="help-suggestions">
+                        <div class="help-item">
+                            <div class="help-icon">
+                                <i class="fas fa-comment text-primary"></i>
+                            </div>
+                            <div class="help-content">
+                                <h6>Offer Support</h6>
+                                <p class="small text-muted">Reply to someone's post with encouragement</p>
+                                <button class="btn btn-outline-primary btn-sm">Find Posts</button>
+                            </div>
+                        </div>
+                        
+                        <div class="help-item">
+                            <div class="help-icon">
+                                <i class="fas fa-share text-success"></i>
+                            </div>
+                            <div class="help-content">
+                                <h6>Share Your Story</h6>
+                                <p class="small text-muted">Inspire others with your wellness journey</p>
+                                <button class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#postModal">Share Now</button>
+                            </div>
+                        </div>
+                        
+                        <div class="help-item">
+                            <div class="help-icon">
+                                <i class="fas fa-users text-info"></i>
+                            </div>
+                            <div class="help-content">
+                                <h6>Join a Challenge</h6>
+                                <p class="small text-muted">Participate in community challenges</p>
+                                <button class="btn btn-outline-info btn-sm">View Challenges</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Post Creation Modal -->
+<div class="modal fade" id="postModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-pen text-primary me-2"></i>Share with the Community
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="postForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="postType" class="form-label">Post Type</label>
+                        <select class="form-select" id="postType" name="post_type" required>
+                            <option value="inspiration">Inspiration</option>
+                            <option value="support">Support Request</option>
+                            <option value="achievement">Achievement</option>
+                            <option value="tip">Wellness Tip</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="postContent" class="form-label">Your Message</label>
+                        <textarea class="form-control" id="postContent" name="content" rows="4" 
+                                  placeholder="Share your thoughts, experiences, or words of encouragement..." required></textarea>
+                    </div>
+                    
+                    <div class="post-guidelines">
+                        <h6 class="text-muted mb-2">
+                            <i class="fas fa-info-circle me-1"></i>Community Guidelines:
+                        </h6>
+                        <ul class="small text-muted mb-0">
+                            <li>Be kind and supportive to others</li>
+                            <li>Share positive and constructive content</li>
+                            <li>Respect privacy and confidentiality</li>
+                            <li>No spam or promotional content</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-share me-1"></i>Share Post
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Like button functionality
+document.querySelectorAll('.like-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const postId = this.dataset.postId;
+        const likeCount = this.querySelector('.like-count');
+        
+        // Send like to server
+        fetch(`/like_post/${postId}`, { method: 'POST' })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                likeCount.textContent = data.likes;
+                
+                // Toggle visual state
+                if (this.classList.contains('liked')) {
+                    this.classList.remove('liked');
+                    this.classList.remove('btn-danger');
+                    this.classList.add('btn-outline-danger');
+                } else {
+                    this.classList.add('liked');
+                    this.classList.remove('btn-outline-danger');
+                    this.classList.add('btn-danger');
+                }
+            }
+        })
+        .catch(err => {
+            console.error('Error liking post:', err);
+        });
+    });
+});
+
+// Post form submission
+document.getElementById('postForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const content = document.getElementById('postContent').value.trim();
+    const post_type = document.getElementById('postType').value;
+    
+    if (!content) {
+        alert('Please enter some content for your post');
+        return;
+    }
+    
+    // Send to server
+    fetch('/create_post', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            content: content,
+            post_type: post_type
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            bootstrap.Modal.getInstance(document.getElementById('postModal')).hide();
+            
+            // Show success message
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-success alert-dismissible fade show';
+            alert.innerHTML = `
+                <i class="fas fa-check-circle me-2"></i>
+                <strong>Post shared successfully!</strong> Thank you for contributing to our community.
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.querySelector('.container').insertBefore(alert, document.querySelector('.container').firstChild);
+            
+            // Reset form and reload page
+            this.reset();
+            setTimeout(() => location.reload(), 1500);
+        } else {
+            alert('Error: ' + (data.error || 'Failed to create post'));
+        }
+    })
+    .catch(err => {
+        alert('Error: ' + err.message);
+    });
+});
+
+// Challenge join/leave buttons
+document.querySelectorAll('.challenge-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const challengeId = this.dataset.challengeId;
+        const action = this.dataset.action;
+        const button = this;
+        const card = this.closest('.challenge-card');
+        const participantCount = card.querySelector('.participant-count');
+        
+        // Disable button during request
+        button.disabled = true;
+        
+        const endpoint = action === 'join' ? `/join_challenge/${challengeId}` : `/leave_challenge/${challengeId}`;
+        
+        fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                // Update participant count
+                participantCount.textContent = data.participant_count;
+                
+                // Toggle button state
+                if (action === 'join') {
+                    button.textContent = 'Joined';
+                    button.innerHTML = '<i class="fas fa-check me-1"></i>Joined';
+                    button.classList.remove('btn-outline-' + button.className.match(/btn-outline-(\w+)/)?.[1]);
+                    const colorClass = button.className.match(/text-(\w+)/)?.[1] || 'success';
+                    button.classList.add('btn-' + colorClass);
+                    button.dataset.action = 'leave';
+                    
+                    // Show success message
+                    const challengeName = card.querySelector('h6').textContent;
+                    showAlert('success', `You've joined "${challengeName}"! Good luck! 🎉`);
+                } else {
+                    button.innerHTML = 'Join';
+                    const colorMatch = button.className.match(/btn-(\w+)/);
+                    if (colorMatch && colorMatch[1] !== 'sm') {
+                        const colorClass = colorMatch[1];
+                        button.classList.remove('btn-' + colorClass);
+                        button.classList.add('btn-outline-' + colorClass);
+                    }
+                    button.dataset.action = 'join';
+                    
+                    showAlert('info', 'You have left this challenge.');
+                }
+            } else {
+                showAlert('danger', data.error || 'Action failed');
+            }
+            
+            button.disabled = false;
+        })
+        .catch(err => {
+            console.error('Error:', err);
+            showAlert('danger', 'An error occurred. Please try again.');
+            button.disabled = false;
+        });
+    });
+});
+
+// Helper function to show alerts
+function showAlert(type, message) {
+    const alert = document.createElement('div');
+    alert.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+    alert.style.top = '80px';
+    alert.style.right = '20px';
+    alert.style.zIndex = '9999';
+    alert.style.minWidth = '300px';
+    alert.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(alert);
+    
+    setTimeout(() => {
+        if (alert.parentNode) {
+            alert.remove();
+        }
+    }, 5000);
+}
+
+</script>
+{% endblock %}

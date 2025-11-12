@@ -1,0 +1,427 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - HappyHabits + GreenQuest{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Welcome Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="welcome-card">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1 class="h3 fw-bold mb-2">Welcome back, {{ stats.user.full_name or stats.user.username }}! 🌟</h1>
+                        <p class="text-muted mb-0">Ready to continue your wellness and eco journey?</p>
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                        <div class="d-flex justify-content-md-end justify-content-center gap-3 mt-3 mt-md-0">
+                            <div class="stat-badge bg-primary">
+                                <i class="fas fa-coins"></i>
+                                <span>{{ stats.user.happy_coins }}</span>
+                                <small>Coins</small>
+                            </div>
+                            <div class="stat-badge bg-success">
+                                <i class="fas fa-leaf"></i>
+                                <span>{{ stats.user.eco_points }}</span>
+                                <small>Eco Points</small>
+                            </div>
+                            <div class="stat-badge bg-info">
+                                <i class="fas fa-star"></i>
+                                <span>{{ stats.user.level }}</span>
+                                <small>Level</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Current Mood & Progress -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-smile text-warning me-2"></i>Today's Mood
+                    </h5>
+                    {% if stats.today_mood %}
+                        <div class="mood-display">
+                            <span class="mood-emoji">{{ ['😢', '😟', '😐', '😊', '😄'][((stats.today_mood - 1) // 2) | int] }}</span>
+                            <span class="mood-score">{{ stats.today_mood }}/10</span>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No mood logged today</p>
+                        <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#moodModal">
+                            <i class="fas fa-plus me-1"></i>Log Mood
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-chart-line text-success me-2"></i>Progress
+                    </h5>
+                    <div class="progress-item mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <small>Level {{ stats.user.level }} Progress</small>
+                            <small>{{ stats.user.experience % 100 }}/100 XP</small>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-info" style="width: {{ (stats.user.experience % 100) }}%"></div>
+                        </div>
+                    </div>
+                    <p class="small text-muted mb-0">
+                        <i class="fas fa-check-circle text-success me-1"></i>
+                        {{ stats.tasks_completed }} tasks completed
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Today's Tasks -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-tasks text-primary me-2"></i>Today's Habit Tasks
+                    </h5>
+                    <div class="btn-group">
+                        <button class="btn btn-outline-success btn-sm me-2" id="generateTasksBtn">
+                            <i class="fas fa-magic me-1"></i>Generate AI Tasks
+                        </button>
+                        <a href="{{ url_for('tasks') }}" class="btn btn-outline-primary btn-sm">
+                            View All Tasks
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if today_tasks %}
+                        <div class="row g-3">
+                            {% for task in today_tasks %}
+                            <div class="col-md-6 col-lg-4">
+                                <div class="task-card {{ 'completed' if task.completed_today }}">
+                                    <div class="task-icon">
+                                        <i class="fas {{ task.icon }} text-{{ 'success' if task.completed_today else 'primary' }}"></i>
+                                    </div>
+                                    <div class="task-content">
+                                        <h6 class="task-title">{{ task.title }}</h6>
+                                        <p class="task-description">{{ task.description }}</p>
+                                        <div class="task-reward">
+                                            <span class="badge bg-warning">
+                                                <i class="fas fa-coins me-1"></i>{{ task.coin_reward }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    {% if not task.completed_today %}
+                                    <button class="btn btn-success btn-sm complete-task-btn" data-task-id="{{ task.id }}">
+                                        <i class="fas fa-check me-1"></i>Complete
+                                    </button>
+                                    {% else %}
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-check me-1"></i>Completed
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-tasks fa-3x text-muted mb-3"></i>
+                            <h6>No tasks available</h6>
+                            <p class="text-muted">Check back later for new tasks!</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Relief Tools -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-heart text-danger me-2"></i>Quick Relief Tools
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <a href="{{ url_for('meditations') }}" class="relief-tool-card">
+                                <div class="relief-icon">
+                                    <i class="fas fa-brain text-info"></i>
+                                </div>
+                                <h6>Meditation</h6>
+                                <p class="small text-muted">Guided sessions for calm</p>
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="relief-tool-card" data-bs-toggle="modal" data-bs-target="#gratitudeModal">
+                                <div class="relief-icon">
+                                    <i class="fas fa-heart text-danger"></i>
+                                </div>
+                                <h6>Gratitude Log</h6>
+                                <p class="small text-muted">Count your blessings</p>
+                            </button>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="relief-tool-card" data-bs-toggle="modal" data-bs-target="#emergencyModal">
+                                <div class="relief-icon">
+                                    <i class="fas fa-exclamation-triangle text-warning"></i>
+                                </div>
+                                <h6>Emergency Help</h6>
+                                <p class="small text-muted">Crisis support resources</p>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Badges -->
+    {% if stats.recent_badges %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-medal text-warning me-2"></i>Recent Achievements
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex gap-3">
+                        {% for badge in stats.recent_badges %}
+                        <div class="badge-item">
+                            <i class="fas {{ badge.icon }} text-warning fa-2x"></i>
+                            <small class="d-block mt-1">{{ badge.name }}</small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Mood Modal -->
+<div class="modal fade" id="moodModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Log Your Mood</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="moodForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">How are you feeling today? (1-10)</label>
+                        <div class="mood-scale">
+                            {% for i in range(1, 11) %}
+                            <input type="radio" class="btn-check" name="mood_score" id="mood{{ i }}" value="{{ i }}">
+                            <label class="btn btn-outline-primary" for="mood{{ i }}">{{ i }}</label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="moodNotes" class="form-label">Notes (optional)</label>
+                        <textarea class="form-control" id="moodNotes" name="notes" rows="3" placeholder="How are you feeling? What's on your mind?"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Mood</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Gratitude Modal -->
+<div class="modal fade" id="gratitudeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-heart text-danger me-2"></i>Gratitude Log
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted mb-3">Take a moment to reflect on what you're grateful for today.</p>
+                <div class="mb-3">
+                    <label class="form-label">I'm grateful for...</label>
+                    <textarea class="form-control" rows="4" placeholder="Write down 3 things you're grateful for today..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary">Save Gratitude</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Task Completion Modal -->
+<div class="modal fade" id="taskCompletionModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-body text-center py-4">
+                <div class="completion-animation mb-3">
+                    <i class="fas fa-check-circle text-success fa-4x"></i>
+                </div>
+                <h4 class="text-success mb-3">Well Done!</h4>
+                <p class="mb-3">You've earned <span id="coinsEarned" class="fw-bold text-warning"></span> Happy Coins!</p>
+                <button type="button" class="btn btn-success" data-bs-dismiss="modal">Continue</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// AI Task Generation
+document.getElementById('generateTasksBtn').addEventListener('click', function() {
+    const button = this;
+    button.disabled = true;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Generating...';
+    
+    // Collect user context for better task generation
+    const userData = {
+        mood_score: parseInt(document.querySelector('.mood-score')?.textContent || '5'),
+        interests: ['wellness', 'mindfulness', 'eco-friendly'], // You can customize this based on user preferences
+        completed_tasks: Array.from(document.querySelectorAll('.task-card.completed .task-title'))
+            .map(el => el.textContent.trim())
+    };
+    
+    console.log('Sending request with user data:', userData);
+    
+    fetch('/generate_ai_tasks', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(userData)
+    })
+    .then(response => {
+        console.log('Response status:', response.status);
+        return response.json().then(data => {
+            if (!response.ok) {
+                throw new Error(data.error || `HTTP error! status: ${response.status}`);
+            }
+            return data;
+        });
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Show success message
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-success alert-dismissible fade show';
+            alert.innerHTML = `
+                <i class="fas fa-check-circle me-2"></i>
+                <strong>New tasks generated!</strong> Refresh to see your personalized tasks.
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.querySelector('.container').insertBefore(alert, document.querySelector('.container').firstChild);
+            
+            // Reload page after 2 seconds to show new tasks
+            setTimeout(() => location.reload(), 2000);
+        } else {
+            throw new Error(data.error || 'Failed to generate tasks');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        // Show error message
+        const alert = document.createElement('div');
+        alert.className = 'alert alert-danger alert-dismissible fade show';
+        alert.innerHTML = `
+            <i class="fas fa-exclamation-circle me-2"></i>
+            <strong>Error!</strong> ${error.message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        document.querySelector('.container').insertBefore(alert, document.querySelector('.container').firstChild);
+    })
+    .finally(() => {
+        button.disabled = false;
+        button.innerHTML = '<i class="fas fa-magic me-1"></i>Generate AI Tasks';
+    });
+});
+
+// Task completion
+document.querySelectorAll('.complete-task-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const taskId = this.dataset.taskId;
+        completeTask(taskId, this);
+    });
+});
+
+function completeTask(taskId, button) {
+    fetch(`/complete_task/${taskId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Update UI
+            const taskCard = button.closest('.task-card');
+            taskCard.classList.add('completed');
+            button.outerHTML = '<span class="badge bg-success"><i class="fas fa-check me-1"></i>Completed</span>';
+            
+            // Show completion modal
+            document.getElementById('coinsEarned').textContent = data.coins_earned;
+            new bootstrap.Modal(document.getElementById('taskCompletionModal')).show();
+            
+            // Update coin counter
+            setTimeout(() => location.reload(), 2000);
+        } else {
+            alert(data.error || 'Failed to complete task');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Failed to complete task');
+    });
+}
+
+// Mood form submission
+document.getElementById('moodForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    
+    fetch('/log_mood', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            bootstrap.Modal.getInstance(document.getElementById('moodModal')).hide();
+            location.reload();
+        } else {
+            alert('Failed to log mood');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Failed to log mood');
+    });
+});
+</script>
+{% endblock %}

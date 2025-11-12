@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+
+{% block title %}Mood Tracker - HappyHabits{% endblock %}
+
+{% block content %}
+<div class="mood-page">
+    <div class="page-header">
+        <h1>Mood Tracker</h1>
+        <p>Track your emotional well-being and identify patterns</p>
+        <button class="btn btn-primary" onclick="showMoodModal()">
+            <i class="fas fa-plus"></i>
+            Log Mood
+        </button>
+    </div>
+    
+    <div class="mood-chart">
+        <h2>Your Mood Trends</h2>
+        <canvas id="moodChart" width="800" height="300"></canvas>
+    </div>
+    
+    <div class="mood-entries">
+        <h2>Recent Entries</h2>
+        {% if mood_entries %}
+            {% for entry in mood_entries %}
+            <div class="mood-entry">
+                <div class="mood-score">
+                    <div class="score">{{ entry.mood_score }}</div>
+                    <div class="mood-emoji">
+                        {% if entry.mood_score <= 2 %}😢
+                        {% elif entry.mood_score <= 4 %}😕
+                        {% elif entry.mood_score <= 6 %}😐
+                        {% elif entry.mood_score <= 8 %}🙂
+                        {% else %}😊
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="mood-content">
+                    {% if entry.notes %}
+                        <p>{{ entry.notes }}</p>
+                    {% else %}
+                        <p><em>No notes</em></p>
+                    {% endif %}
+                    <small>{{ entry.created_at }}</small>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-smile"></i>
+                <h3>No mood entries yet</h3>
+                <p>Start tracking your mood to see patterns and insights!</p>
+                <button class="btn btn-primary" onclick="showMoodModal()">
+                    <i class="fas fa-plus"></i>
+                    Log Your First Mood
+                </button>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Mood Modal -->
+<div class="modal" id="moodModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Log Your Mood</h2>
+            <button class="modal-close" onclick="hideMoodModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <form method="POST" action="{{ url_for('add_mood') }}">
+            <div class="mood-selector">
+                <label>How are you feeling? (1-10)</label>
+                <div class="mood-scale">
+                    {% for i in range(1, 11) %}
+                    <input type="radio" id="mood{{ i }}" name="mood_score" value="{{ i }}" required>
+                    <label for="mood{{ i }}" class="mood-option">{{ i }}</label>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="notes">Notes (optional)</label>
+                <textarea id="notes" name="notes" rows="3" placeholder="What's on your mind?"></textarea>
+            </div>
+            
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="hideMoodModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Mood</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.mood-page {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.page-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.page-header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.page-header p {
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+}
+
+.mood-chart {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow);
+}
+
+.mood-chart h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+#moodChart {
+    width: 100%;
+    height: auto;
+    max-width: 800px;
+    margin: 0 auto;
+    display: block;
+}
+
+.mood-entries {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    box-shadow: var(--shadow);
+}
+
+.mood-entries h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 1rem;
+}
+
+.mood-entry {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem;
+    background-color: var(--bg-primary);
+    border-radius: 0.75rem;
+    margin-bottom: 1rem;
+    border: 1px solid var(--border-color);
+}
+
+.mood-score {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 80px;
+}
+
+.mood-score .score {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--accent-primary);
+}
+
+.mood-emoji {
+    font-size: 1.5rem;
+}
+
+.mood-content {
+    flex: 1;
+}
+
+.mood-content p {
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+    line-height: 1.5;
+}
+
+.mood-content small {
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+}
+
+.mood-selector {
+    margin-bottom: 1.5rem;
+}
+
+.mood-selector label {
+    display: block;
+    margin-bottom: 1rem;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.mood-scale {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.mood-option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 2px solid var(--border-color);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background-color: var(--bg-primary);
+}
+
+.mood-scale input[type="radio"] {
+    display: none;
+}
+
+.mood-scale input[type="radio"]:checked + .mood-option {
+    border-color: var(--accent-primary);
+    background-color: var(--accent-primary);
+    color: white;
+}
+
+.mood-option:hover {
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+}
+
+@media (max-width: 768px) {
+    .mood-entry {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .mood-score {
+        flex-direction: row;
+        justify-content: center;
+        min-width: auto;
+    }
+    
+    .mood-scale {
+        gap: 0.25rem;
+    }
+    
+    .mood-option {
+        width: 2rem;
+        height: 2rem;
+        font-size: 0.875rem;
+    }
+}
+</style>
+{% endblock %}

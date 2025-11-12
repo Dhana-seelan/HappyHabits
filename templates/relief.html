@@ -1,0 +1,459 @@
+{% extends "base.html" %}
+
+{% block title %}Quick Relief - HappyHabits{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Quick Relief Tools</h1>
+    <p>Immediate techniques to help you feel better</p>
+</div>
+
+<div class="relief-tools">
+    <!-- Breathing Exercise -->
+    <div class="tool-card">
+        <div class="tool-header">
+            <i class="fas fa-wind"></i>
+            <h2>Breathing Exercise</h2>
+        </div>
+        <div class="breathing-guide">
+            <div class="breathing-circle" id="breathingCircle" onclick="startBreathingExercise()">
+                <div class="breathing-text" id="breathingText">Click to Start</div>
+            </div>
+            <button class="btn btn-secondary" onclick="stopBreathingExercise()">
+                <i class="fas fa-stop"></i>
+                Stop
+            </button>
+        </div>
+    </div>
+    
+    <!-- 5-4-3-2-1 Grounding -->
+    <div class="tool-card">
+        <div class="tool-header">
+            <i class="fas fa-anchor"></i>
+            <h2>5-4-3-2-1 Grounding</h2>
+        </div>
+        
+        <div class="grounding-step active" id="step1">
+            <h3>Step 1: See</h3>
+            <p>Name 5 things you can see around you</p>
+            <button class="btn btn-primary" onclick="nextGroundingStep()">Next</button>
+        </div>
+        
+        <div class="grounding-step" id="step2">
+            <h3>Step 2: Touch</h3>
+            <p>Name 4 things you can touch</p>
+            <button class="btn btn-primary" onclick="nextGroundingStep()">Next</button>
+        </div>
+        
+        <div class="grounding-step" id="step3">
+            <h3>Step 3: Hear</h3>
+            <p>Name 3 things you can hear</p>
+            <button class="btn btn-primary" onclick="nextGroundingStep()">Next</button>
+        </div>
+        
+        <div class="grounding-step" id="step4">
+            <h3>Step 4: Smell</h3>
+            <p>Name 2 things you can smell</p>
+            <button class="btn btn-primary" onclick="nextGroundingStep()">Next</button>
+        </div>
+        
+        <div class="grounding-step" id="step5">
+            <h3>Step 5: Taste</h3>
+            <p>Name 1 thing you can taste</p>
+            <button class="btn btn-success" onclick="resetGrounding()">Complete</button>
+        </div>
+    </div>
+    
+    <!-- Positive Affirmations -->
+    <div class="tool-card">
+        <div class="tool-header">
+            <i class="fas fa-heart"></i>
+            <h2>Positive Affirmations</h2>
+        </div>
+        <div class="affirmation-display" id="affirmationDisplay">
+            <p id="affirmationText">Click below to see an affirmation</p>
+        </div>
+        <button class="btn btn-primary" onclick="showAffirmation()">
+            <i class="fas fa-refresh"></i>
+            New Affirmation
+        </button>
+    </div>
+    
+    <!-- Emergency Resources -->
+    <div class="tool-card">
+        <div class="tool-header">
+            <i class="fas fa-phone"></i>
+            <h2>Emergency Support</h2>
+        </div>
+        <div class="emergency-content">
+            <p>If you're in crisis, please reach out for help:</p>
+            <div class="emergency-contacts">
+                <div class="contact">
+                    <strong>Crisis Text Line</strong>
+                    <p>Text HOME to 741741</p>
+                </div>
+                <div class="contact">
+                    <strong>National Suicide Prevention Lifeline</strong>
+                    <p>Call or text 988</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+:root {
+    --accent-primary: #3b82f6;
+    --accent-secondary: #8b5cf6;
+    --bg-secondary: #f8f9fa;
+    --bg-tertiary: #ffffff;
+    --border-color: #dee2e6;
+    --text-primary: #212529;
+    --text-secondary: #6c757d;
+    --shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+[data-bs-theme="dark"] {
+    --accent-primary: #3b82f6;
+    --accent-secondary: #8b5cf6;
+    --bg-secondary: #212529;
+    --bg-tertiary: #343a40;
+    --border-color: #495057;
+    --text-primary: #f8f9fa;
+    --text-secondary: #adb5bd;
+    --shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.relief-tools {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    padding: 2rem 0;
+}
+
+.tool-card {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 1rem;
+    padding: 2rem;
+    box-shadow: var(--shadow);
+}
+
+.tool-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.tool-header i {
+    font-size: 2rem;
+    color: var(--accent-primary);
+}
+
+.tool-header h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+/* Breathing Exercise */
+.breathing-guide {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.breathing-circle {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.breathing-circle:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+}
+
+.breathing-circle.breathing-in {
+    animation: breatheIn 4s ease-in-out;
+}
+
+.breathing-circle.breathing-out {
+    animation: breatheOut 4s ease-in-out;
+}
+
+.breathing-text {
+    color: white;
+    font-size: 1.25rem;
+    font-weight: 600;
+    text-align: center;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+@keyframes breatheIn {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.3); }
+    100% { transform: scale(1); }
+}
+
+@keyframes breatheOut {
+    0% { transform: scale(1.3); }
+    50% { transform: scale(1); }
+    100% { transform: scale(1.3); }
+}
+
+/* Grounding Exercise */
+.grounding-step {
+    display: none;
+    text-align: center;
+    padding: 2rem;
+}
+
+.grounding-step.active {
+    display: block;
+}
+
+.grounding-step h3 {
+    font-size: 1.5rem;
+    color: #3b82f6;
+    margin-bottom: 1rem;
+}
+
+.grounding-step p {
+    font-size: 1.125rem;
+    color: var(--text-secondary);
+    margin-bottom: 2rem;
+}
+
+/* Affirmations */
+.affirmation-display {
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    border-radius: 0.5rem;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    min-height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.affirmation-display p {
+    color: white;
+    font-size: 1.25rem;
+    font-weight: 500;
+    text-align: center;
+    margin: 0;
+    line-height: 1.6;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Emergency Resources */
+.emergency-content {
+    text-align: center;
+}
+
+.emergency-content > p {
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+}
+
+.emergency-contacts {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.contact {
+    background-color: var(--bg-tertiary);
+    padding: 1rem;
+    border-radius: 0.5rem;
+    border: 2px solid #3b82f6;
+    transition: all 0.2s ease;
+}
+
+.contact:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+}
+
+.contact strong {
+    display: block;
+    color: #3b82f6;
+    font-size: 1.125rem;
+    margin-bottom: 0.5rem;
+}
+
+.contact p {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.btn {
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-primary {
+    background-color: #3b82f6;
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: #2563eb;
+    transform: translateY(-2px);
+}
+
+.btn-secondary {
+    background-color: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background-color: #5a6268;
+    transform: translateY(-2px);
+}
+
+.btn-success {
+    background-color: #10b981;
+    color: white;
+}
+
+.btn-success:hover {
+    background-color: #059669;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    .relief-tools {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+        padding: 1rem 0;
+    }
+    
+    .breathing-circle {
+        width: 150px;
+        height: 150px;
+    }
+    
+    .breathing-text {
+        font-size: 1rem;
+    }
+    
+    .tool-card {
+        padding: 1.5rem;
+    }
+}
+</style>
+
+<script>
+let breathingInterval;
+let breathingActive = false;
+let currentGroundingStep = 1;
+
+// Breathing Exercise
+function startBreathingExercise() {
+    if (breathingActive) return;
+    
+    breathingActive = true;
+    const circle = document.getElementById('breathingCircle');
+    const text = document.getElementById('breathingText');
+    
+    let phase = 0;
+    const phases = ['Breathe In...', 'Hold...', 'Breathe Out...', 'Hold...'];
+    const durations = [4000, 2000, 4000, 2000];
+    
+    function cycleBreathing() {
+        text.textContent = phases[phase];
+        
+        if (phase === 0) {
+            circle.classList.remove('breathing-out');
+            circle.classList.add('breathing-in');
+        } else if (phase === 2) {
+            circle.classList.remove('breathing-in');
+            circle.classList.add('breathing-out');
+        }
+        
+        setTimeout(() => {
+            phase = (phase + 1) % 4;
+            if (breathingActive) {
+                cycleBreathing();
+            }
+        }, durations[phase]);
+    }
+    
+    cycleBreathing();
+}
+
+function stopBreathingExercise() {
+    breathingActive = false;
+    const circle = document.getElementById('breathingCircle');
+    const text = document.getElementById('breathingText');
+    
+    circle.classList.remove('breathing-in', 'breathing-out');
+    text.textContent = 'Click to Start';
+}
+
+// Grounding Exercise
+function nextGroundingStep() {
+    document.getElementById('step' + currentGroundingStep).classList.remove('active');
+    currentGroundingStep++;
+    if (currentGroundingStep <= 5) {
+        document.getElementById('step' + currentGroundingStep).classList.add('active');
+    }
+}
+
+function resetGrounding() {
+    document.getElementById('step' + currentGroundingStep).classList.remove('active');
+    currentGroundingStep = 1;
+    document.getElementById('step1').classList.add('active');
+}
+
+// Affirmations
+const affirmations = [
+    "I am worthy of love and respect.",
+    "I choose peace and calm in this moment.",
+    "I am doing the best I can, and that is enough.",
+    "This feeling will pass. I am strong.",
+    "I am in control of my thoughts and emotions.",
+    "I deserve happiness and inner peace.",
+    "Every breath I take calms my mind and body.",
+    "I am resilient and can handle challenges.",
+    "I choose to focus on what I can control.",
+    "I am grateful for this moment of self-care.",
+    "My feelings are valid, and I accept them.",
+    "I am safe, I am loved, I am enough.",
+    "I release tension and embrace relaxation.",
+    "I trust in my ability to overcome difficulties.",
+    "I am becoming stronger every day."
+];
+
+function showAffirmation() {
+    const text = document.getElementById('affirmationText');
+    const randomIndex = Math.floor(Math.random() * affirmations.length);
+    text.textContent = affirmations[randomIndex];
+}
+</script>
+{% endblock %}

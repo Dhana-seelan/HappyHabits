@@ -1,0 +1,409 @@
+{% extends "base.html" %}
+
+{% block title %}Content Library - HappyHabits{% endblock %}
+
+{% block content %}
+<div class="library-page">
+    <div class="page-header">
+        <h1>Wellness Library</h1>
+        <p>Educational resources for your mental health journey</p>
+        <div class="coins-display">
+            <i class="fas fa-coins"></i>
+            <span id="happy-coins">{{ happy_coins }}</span> HappyCoins
+        </div>
+    </div>
+    
+    <!-- Category Filter -->
+    <div class="library-categories">
+        <a href="{{ url_for('library', category='all') }}" 
+           class="category-btn {% if current_category == 'all' %}active{% endif %}">
+            All
+        </a>
+        <a href="{{ url_for('library', category='articles') }}" 
+           class="category-btn {% if current_category == 'articles' %}active{% endif %}">
+            Articles
+        </a>
+        <a href="{{ url_for('library', category='videos') }}" 
+           class="category-btn {% if current_category == 'videos' %}active{% endif %}">
+            Videos
+        </a>
+        <a href="{{ url_for('library', category='podcasts') }}" 
+           class="category-btn {% if current_category == 'podcasts' %}active{% endif %}">
+            Podcasts
+        </a>
+        <a href="{{ url_for('library', category='exercises') }}" 
+           class="category-btn {% if current_category == 'exercises' %}active{% endif %}">
+            Exercises
+        </a>
+    </div>
+    
+    <!-- Content Grid -->
+    <div class="content-grid">
+        {% for item in content %}
+        <div class="content-card {% if not item.is_unlocked %}locked{% endif %}" 
+             data-category="{{ item.category }}" 
+             data-id="{{ item.id }}"
+             data-cost="{{ item.coin_cost }}">
+            <div class="content-image">
+                {% if item.category == 'articles' %}
+                    <i class="fas fa-newspaper"></i>
+                {% elif item.category == 'videos' %}
+                    <i class="fas fa-play-circle"></i>
+                {% elif item.category == 'podcasts' %}
+                    <i class="fas fa-podcast"></i>
+                {% elif item.category == 'exercises' %}
+                    <i class="fas fa-dumbbell"></i>
+                {% endif %}
+            </div>
+            <div class="content-info">
+                <h3>{{ item.title }}</h3>
+                <p>{{ item.description }}</p>
+                <div class="content-meta">
+                    <div class="content-type">{{ item.category }}</div>
+                    {% if not item.is_unlocked %}
+                        <div class="content-cost">
+                            <i class="fas fa-coins"></i> {{ item.coin_cost }}
+                        </div>
+                    {% endif %}
+                </div>
+                {% if item.is_unlocked %}
+                    {% if item.content_url %}
+                        <a href="{{ item.content_url }}" class="view-btn" target="_blank" rel="noopener noreferrer">
+                            <i class="fas fa-{% if item.content_url.endswith('.pdf') %}file-pdf{% elif 'youtube' in item.content_url or 'video' in item.content_url %}play-circle{% else %}external-link-alt{% endif %}"></i>
+                            View Content
+                        </a>
+                    {% else %}
+                        <button class="view-btn" disabled style="opacity: 0.5; cursor: not-allowed;">
+                            <i class="fas fa-exclamation-circle"></i>
+                            Content Not Available
+                        </button>
+                    {% endif %}
+                {% else %}
+                    <button class="unlock-btn" onclick="unlockContent({{ item.id }}, {{ item.coin_cost }})">
+                        <i class="fas fa-lock"></i> Unlock Content
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+.library-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 2rem;
+    position: relative;
+}
+
+.coins-display {
+    position: absolute;
+    top: 0;
+    right: 0;
+    background-color: var(--bg-secondary);
+    padding: 0.5rem 1rem;
+    border-radius: 2rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid var(--border-color);
+}
+
+.coins-display i {
+    color: #FFD700;
+}
+
+.library-categories {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.category-btn {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    padding: 0.75rem 1.5rem;
+    border-radius: 2rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.category-btn:hover {
+    background-color: var(--bg-tertiary);
+    color: var(--text-primary);
+}
+
+.category-btn.active {
+    background-color: var(--accent-primary);
+    color: white;
+    border-color: var(--accent-primary);
+}
+
+.content-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.content-card {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 1rem;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: all 0.2s ease;
+}
+
+.content-card.locked {
+    position: relative;
+}
+
+.content-card.locked::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.05);
+    pointer-events: none;
+}
+
+.content-image {
+    height: 120px;
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 2.5rem;
+}
+
+.content-info {
+    padding: 1.5rem;
+}
+
+.content-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.content-type {
+    background-color: var(--accent-primary);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.content-cost {
+    background-color: #FFD700;
+    color: #000;
+    padding: 0.25rem 0.75rem;
+    border-radius: 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.content-card h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 0.5rem 0;
+    line-height: 1.4;
+}
+
+.content-card p {
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+}
+
+.view-btn,
+.unlock-btn {
+    width: 100%;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.view-btn {
+    background-color: var(--accent-primary);
+    color: white;
+}
+
+.unlock-btn {
+    background-color: #FFD700;
+    color: #000;
+}
+
+.view-btn:hover,
+.unlock-btn:hover {
+    transform: translateY(-2px);
+    opacity: 0.9;
+}
+
+@media (max-width: 768px) {
+    .library-page {
+        padding: 1rem;
+    }
+    
+    .content-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .library-categories {
+        justify-content: flex-start;
+        overflow-x: auto;
+        padding-bottom: 0.5rem;
+    }
+    
+    .category-btn {
+        white-space: nowrap;
+    }
+    
+    .coins-display {
+        position: static;
+        margin: 1rem auto;
+        width: fit-content;
+    }
+}
+</style>
+
+<script>
+async function unlockContent(contentId, cost) {
+    try {
+        const response = await fetch(`/unlock_content/${contentId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            // Update coins display
+            document.getElementById('happy-coins').textContent = data.new_balance;
+            
+            // Update card appearance
+            const card = document.querySelector(`.content-card[data-id="${contentId}"]`);
+            card.classList.remove('locked');
+            
+            // Replace unlock button with view button
+            const contentInfo = card.querySelector('.content-info');
+            const unlockBtn = contentInfo.querySelector('.unlock-btn');
+            const costDisplay = contentInfo.querySelector('.content-cost');
+            
+            if (costDisplay) costDisplay.remove();
+            if (unlockBtn) {
+                const isPdf = data.content_url && data.content_url.endsWith('.pdf');
+                const isVideo = data.content_url && (data.content_url.includes('youtube') || data.content_url.includes('video'));
+                const icon = isPdf ? 'file-pdf' : (isVideo ? 'play-circle' : 'external-link-alt');
+                
+                unlockBtn.outerHTML = `
+                    <a href="${data.content_url}" class="view-btn" target="_blank" rel="noopener noreferrer">
+                        <i class="fas fa-${icon}"></i>
+                        View Content
+                    </a>
+                `;
+            }
+            
+            // Show success message
+            showToast('Content unlocked successfully!', 'success');
+        } else {
+            showToast(data.error, 'error');
+        }
+    } catch (error) {
+        showToast('An error occurred. Please try again.', 'error');
+    }
+}
+
+function showToast(message, type) {
+    // Assuming you have a toast notification system
+    // You can integrate with your existing toast system or create a simple one
+    const toast = document.createElement('div');
+    toast.classList.add('toast', `toast-${type}`);
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.remove();
+    }, 3000);
+}
+
+// Add toast styles
+const toastStyles = document.createElement('style');
+toastStyles.textContent = `
+    .toast {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        padding: 1rem 2rem;
+        border-radius: 0.5rem;
+        color: white;
+        font-weight: 500;
+        z-index: 1000;
+        animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s;
+    }
+    
+    .toast-success {
+        background-color: #4CAF50;
+    }
+    
+    .toast-error {
+        background-color: #f44336;
+    }
+    
+    @keyframes slideIn {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+    
+    @keyframes fadeOut {
+        from {
+            opacity: 1;
+        }
+        to {
+            opacity: 0;
+        }
+    }
+`;
+document.head.appendChild(toastStyles);
+</script>
+{% endblock %}

@@ -1,0 +1,610 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Panel - HappyHabits + GreenQuest{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Admin Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 fw-bold mb-2">
+                        <i class="fas fa-cog text-primary me-2"></i>Admin Panel
+                    </h1>
+                    <p class="text-muted mb-0">Manage users, tasks, and monitor app analytics</p>
+                </div>
+                <div class="admin-actions">
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTaskModal">
+                        <i class="fas fa-plus me-1"></i>Add Task
+                    </button>
+                    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addMeditationModal">
+                        <i class="fas fa-brain me-1"></i>Add Meditation
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Stats Overview -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-users fa-2x text-primary mb-2"></i>
+                    <h3 class="fw-bold">{{ total_users }}</h3>
+                    <p class="text-muted mb-0">Total Users</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-tasks fa-2x text-success mb-2"></i>
+                    <h3 class="fw-bold">{{ total_tasks }}</h3>
+                    <p class="text-muted mb-0">Available Tasks</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-check-circle fa-2x text-info mb-2"></i>
+                    <h3 class="fw-bold">{{ total_completions }}</h3>
+                    <p class="text-muted mb-0">Task Completions</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-chart-line fa-2x text-warning mb-2"></i>
+                    <h3 class="fw-bold">{{ (total_completions / total_users) | round(1) if total_users > 0 else 0 }}</h3>
+                    <p class="text-muted mb-0">Avg Tasks/User</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="row">
+        <!-- Recent Users -->
+        <div class="col-lg-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user-plus text-primary me-2"></i>Recent Users
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_users %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Username</th>
+                                        <th>Full Name</th>
+                                        <th>Joined</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for user in recent_users %}
+                                    <tr>
+                                        <td>{{ user.username }}</td>
+                                        <td>{{ user.full_name or '-' }}</td>
+                                        <td>{{ user.created_at.split(' ')[0] }}</td>
+                                        <td>
+                                            <button class="btn btn-outline-primary btn-sm">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="btn btn-outline-danger btn-sm">
+                                                <i class="fas fa-ban"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-3">
+                            <i class="fas fa-users fa-2x text-muted mb-2"></i>
+                            <p class="text-muted">No users yet</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Task Statistics -->
+        <div class="col-lg-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar text-success me-2"></i>Task Popularity
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if task_stats %}
+                        <div class="task-stats-list">
+                            {% for task in task_stats %}
+                            <div class="task-stat-item">
+                                <div class="task-info">
+                                    <h6 class="mb-1">{{ task.title }}</h6>
+                                    <small class="text-muted">{{ task.completions }} completions</small>
+                                </div>
+                                <div class="task-progress">
+                                    <div class="progress">
+                                        <div class="progress-bar bg-success" 
+                                             style="width: {{ (task.completions / task_stats[0].completions * 100) if task_stats[0].completions > 0 else 0 }}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-3">
+                            <i class="fas fa-chart-bar fa-2x text-muted mb-2"></i>
+                            <p class="text-muted">No task data yet</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Management Tables -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <ul class="nav nav-tabs card-header-tabs" role="tablist">
+                        <li class="nav-item">
+                            <a class="nav-link active" data-bs-toggle="tab" href="#tasksTab">
+                                <i class="fas fa-tasks me-1"></i>Tasks Management
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#usersTab">
+                                <i class="fas fa-users me-1"></i>Users Management
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#analyticsTab">
+                                <i class="fas fa-chart-line me-1"></i>Analytics
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body">
+                    <div class="tab-content">
+                        <!-- Tasks Management -->
+                        <div class="tab-pane fade show active" id="tasksTab">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6>Manage Tasks</h6>
+                                <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addTaskModal">
+                                    <i class="fas fa-plus me-1"></i>Add New Task
+                                </button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Title</th>
+                                            <th>Category</th>
+                                            <th>Reward</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Morning Meditation</td>
+                                            <td><span class="badge bg-info">Mindfulness</span></td>
+                                            <td>15 coins</td>
+                                            <td><span class="badge bg-success">Active</span></td>
+                                            <td>
+                                                <button class="btn btn-outline-primary btn-sm">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="btn btn-outline-danger btn-sm">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Nature Walk</td>
+                                            <td><span class="badge bg-warning">Learning</span></td>
+                                            <td>20 coins</td>
+                                            <td><span class="badge bg-success">Active</span></td>
+                                            <td>
+                                                <button class="btn btn-outline-primary btn-sm">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="btn btn-outline-danger btn-sm">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Pick Up Trash</td>
+                                            <td><span class="badge bg-success">Eco</span></td>
+                                            <td>25 coins</td>
+                                            <td><span class="badge bg-success">Active</span></td>
+                                            <td>
+                                                <button class="btn btn-outline-primary btn-sm">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="btn btn-outline-danger btn-sm">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <!-- Users Management -->
+                        <div class="tab-pane fade" id="usersTab">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6>Manage Users</h6>
+                                <div class="input-group" style="width: 300px;">
+                                    <input type="text" class="form-control" placeholder="Search users...">
+                                    <button class="btn btn-outline-secondary">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Username</th>
+                                            <th>Email</th>
+                                            <th>Level</th>
+                                            <th>Coins</th>
+                                            <th>Joined</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>john_doe</td>
+                                            <td>john@example.com</td>
+                                            <td>5</td>
+                                            <td>250</td>
+                                            <td>2024-01-15</td>
+                                            <td>
+                                                <button class="btn btn-outline-primary btn-sm">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="btn btn-outline-warning btn-sm">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="btn btn-outline-danger btn-sm">
+                                                    <i class="fas fa-ban"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>jane_smith</td>
+                                            <td>jane@example.com</td>
+                                            <td>8</td>
+                                            <td>420</td>
+                                            <td>2024-01-10</td>
+                                            <td>
+                                                <button class="btn btn-outline-primary btn-sm">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="btn btn-outline-warning btn-sm">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="btn btn-outline-danger btn-sm">
+                                                    <i class="fas fa-ban"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <!-- Analytics -->
+                        <div class="tab-pane fade" id="analyticsTab">
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <div class="analytics-card">
+                                        <h6>User Growth</h6>
+                                        <canvas id="userGrowthChart" width="400" height="200"></canvas>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="analytics-card">
+                                        <h6>Task Completion Trends</h6>
+                                        <canvas id="taskCompletionChart" width="400" height="200"></canvas>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="analytics-card">
+                                        <h6>Category Distribution</h6>
+                                        <canvas id="categoryChart" width="400" height="200"></canvas>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="analytics-card">
+                                        <h6>Mood Trends</h6>
+                                        <canvas id="moodTrendsChart" width="400" height="200"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Task Modal -->
+<div class="modal fade" id="addTaskModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-plus text-primary me-2"></i>Add New Task
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="addTaskForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="taskTitle" class="form-label">Task Title</label>
+                        <input type="text" class="form-control" id="taskTitle" name="title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="taskDescription" class="form-label">Description</label>
+                        <textarea class="form-control" id="taskDescription" name="description" rows="3"></textarea>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="taskCategory" class="form-label">Category</label>
+                            <select class="form-select" id="taskCategory" name="category" required>
+                                <option value="mindfulness">Mindfulness</option>
+                                <option value="learning">Learning</option>
+                                <option value="social">Social</option>
+                                <option value="eco">Eco</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="taskIcon" class="form-label">Icon</label>
+                            <select class="form-select" id="taskIcon" name="icon">
+                                <option value="fa-brain">Brain</option>
+                                <option value="fa-heart">Heart</option>
+                                <option value="fa-leaf">Leaf</option>
+                                <option value="fa-users">Users</option>
+                                <option value="fa-book">Book</option>
+                                <option value="fa-walking">Walking</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-2">
+                        <div class="col-md-6">
+                            <label for="coinReward" class="form-label">Coin Reward</label>
+                            <input type="number" class="form-control" id="coinReward" name="coin_reward" value="10" min="1">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="xpReward" class="form-label">XP Reward</label>
+                            <input type="number" class="form-control" id="xpReward" name="experience_reward" value="5" min="1">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-1"></i>Add Task
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Add Meditation Modal -->
+<div class="modal fade" id="addMeditationModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-brain text-success me-2"></i>Add New Meditation
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="addMeditationForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="meditationTitle" class="form-label">Meditation Title</label>
+                        <input type="text" class="form-control" id="meditationTitle" name="title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="meditationDescription" class="form-label">Description</label>
+                        <textarea class="form-control" id="meditationDescription" name="description" rows="3"></textarea>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="meditationDuration" class="form-label">Duration (minutes)</label>
+                            <input type="number" class="form-control" id="meditationDuration" name="duration" min="1" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="meditationCategory" class="form-label">Category</label>
+                            <select class="form-select" id="meditationCategory" name="category" required>
+                                <option value="morning">Morning</option>
+                                <option value="stress">Stress Relief</option>
+                                <option value="sleep">Sleep</option>
+                                <option value="focus">Focus</option>
+                                <option value="compassion">Compassion</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="audioFile" class="form-label">Audio File</label>
+                        <input type="file" class="form-control" id="audioFile" name="audio_file" accept="audio/*">
+                        <div class="form-text">Upload MP3, WAV, or other audio formats</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save me-1"></i>Add Meditation
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Form submissions
+document.getElementById('addTaskForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // Show success message
+    bootstrap.Modal.getInstance(document.getElementById('addTaskModal')).hide();
+    showSuccessAlert('Task added successfully!');
+    
+    // Reset form
+    this.reset();
+});
+
+document.getElementById('addMeditationForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // Show success message
+    bootstrap.Modal.getInstance(document.getElementById('addMeditationModal')).hide();
+    showSuccessAlert('Meditation added successfully!');
+    
+    // Reset form
+    this.reset();
+});
+
+function showSuccessAlert(message) {
+    const alert = document.createElement('div');
+    alert.className = 'alert alert-success alert-dismissible fade show position-fixed';
+    alert.style.top = '20px';
+    alert.style.right = '20px';
+    alert.style.zIndex = '9999';
+    alert.innerHTML = `
+        <strong>Success!</strong> ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(alert);
+    
+    setTimeout(() => {
+        if (alert.parentNode) {
+            alert.remove();
+        }
+    }, 5000);
+}
+
+// Initialize charts when analytics tab is shown
+document.querySelector('a[href="#analyticsTab"]').addEventListener('shown.bs.tab', function() {
+    initializeCharts();
+});
+
+function initializeCharts() {
+    // User Growth Chart
+    const userGrowthCtx = document.getElementById('userGrowthChart');
+    if (userGrowthCtx && !userGrowthCtx.chart) {
+        userGrowthCtx.chart = new Chart(userGrowthCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'New Users',
+                    data: [12, 19, 25, 32, 45, 67],
+                    borderColor: '#4ecdc4',
+                    backgroundColor: 'rgba(78, 205, 196, 0.1)',
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+    }
+    
+    // Task Completion Chart
+    const taskCompletionCtx = document.getElementById('taskCompletionChart');
+    if (taskCompletionCtx && !taskCompletionCtx.chart) {
+        taskCompletionCtx.chart = new Chart(taskCompletionCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'Tasks Completed',
+                    data: [65, 59, 80, 81, 56, 55, 40],
+                    backgroundColor: '#45b7d1'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+    }
+    
+    // Category Distribution Chart
+    const categoryCtx = document.getElementById('categoryChart');
+    if (categoryCtx && !categoryCtx.chart) {
+        categoryCtx.chart = new Chart(categoryCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Mindfulness', 'Learning', 'Social', 'Eco'],
+                datasets: [{
+                    data: [30, 25, 20, 25],
+                    backgroundColor: ['#4ecdc4', '#45b7d1', '#96ceb4', '#feca57']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+    }
+    
+    // Mood Trends Chart
+    const moodTrendsCtx = document.getElementById('moodTrendsChart');
+    if (moodTrendsCtx && !moodTrendsCtx.chart) {
+        moodTrendsCtx.chart = new Chart(moodTrendsCtx, {
+            type: 'line',
+            data: {
+                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                datasets: [{
+                    label: 'Average Mood',
+                    data: [6.2, 6.8, 7.1, 7.5],
+                    borderColor: '#ff6b6b',
+                    backgroundColor: 'rgba(255, 107, 107, 0.1)',
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 10
+                    }
+                }
+            }
+        });
+    }
+}
+</script>
+{% endblock %}

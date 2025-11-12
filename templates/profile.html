@@ -1,0 +1,822 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - HappyHabits + GreenQuest{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Profile Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="profile-header card shadow-sm">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-2 text-center mb-3 mb-md-0">
+                            <div class="profile-avatar-wrapper">
+                                <div class="profile-avatar-circle">
+                                    <i class="fas fa-user-circle fa-5x text-primary"></i>
+                                    <div class="level-badge">
+                                        <span class="badge bg-warning">Lvl {{ stats.user.level }}</span>
+                                    </div>
+                                </div>
+                                <button class="btn btn-outline-primary btn-sm mt-2" data-bs-toggle="modal" data-bs-target="#avatarModal">
+                                    <i class="fas fa-camera me-1"></i>Change
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-10">
+                            <div class="profile-info-header">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div>
+                                        <h2 class="mb-1">{{ stats.user.full_name or stats.user.username }}</h2>
+                                        <p class="text-muted mb-2">
+                                            <i class="fas fa-at me-1"></i>{{ stats.user.username }} • 
+                                            <i class="fas fa-calendar me-1"></i>Joined {{ stats.user.created_at.split(' ')[0] }}
+                                        </p>
+                                    </div>
+                                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                                        <i class="fas fa-edit me-1"></i>Edit Profile
+                                    </button>
+                                </div>
+                                
+                                <!-- Level Progress Bar -->
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <small class="text-muted">
+                                            <i class="fas fa-star text-warning me-1"></i>
+                                            Level {{ stats.user.level }} Progress
+                                        </small>
+                                        <small class="text-muted">{{ stats.level_progress }}/100 XP</small>
+                                    </div>
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar bg-gradient-warning" role="progressbar" 
+                                             style="width: {{ stats.level_progress }}%" 
+                                             aria-valuenow="{{ stats.level_progress }}" 
+                                             aria-valuemin="0" 
+                                             aria-valuemax="100"></div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Quick Stats -->
+                                <div class="row g-2">
+                                    <div class="col-6 col-md-3">
+                                        <div class="stat-mini">
+                                            <i class="fas fa-coins text-warning"></i>
+                                            <span class="fw-bold">{{ stats.user.happy_coins }}</span>
+                                            <small>Coins</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 col-md-3">
+                                        <div class="stat-mini">
+                                            <i class="fas fa-leaf text-success"></i>
+                                            <span class="fw-bold">{{ stats.user.eco_points }}</span>
+                                            <small>Eco Points</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 col-md-3">
+                                        <div class="stat-mini">
+                                            <i class="fas fa-check-circle text-primary"></i>
+                                            <span class="fw-bold">{{ stats.tasks_completed }}</span>
+                                            <small>Tasks Done</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 col-md-3">
+                                        <div class="stat-mini">
+                                            <i class="fas fa-smile text-info"></i>
+                                            <span class="fw-bold">{{ stats.avg_mood or 'N/A' }}</span>
+                                            <small>Avg Mood</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="row">
+        <!-- Left Column -->
+        <div class="col-lg-8">
+            <!-- Activity Overview -->
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-line text-primary me-2"></i>Activity Overview
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="activity-stat-card">
+                                <div class="stat-icon bg-primary-subtle">
+                                    <i class="fas fa-calendar-day text-primary"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <h3>{{ stats.tasks_this_week }}</h3>
+                                    <p class="text-muted mb-0">Tasks This Week</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="activity-stat-card">
+                                <div class="stat-icon bg-success-subtle">
+                                    <i class="fas fa-calendar-alt text-success"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <h3>{{ stats.tasks_this_month }}</h3>
+                                    <p class="text-muted mb-0">Tasks This Month</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="activity-stat-card">
+                                <div class="stat-icon bg-warning-subtle">
+                                    <i class="fas fa-trophy text-warning"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <h3>{{ stats.recent_badges|length }}</h3>
+                                    <p class="text-muted mb-0">Badges Earned</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Activity Timeline -->
+            <div class="card mb-4">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history text-info me-2"></i>Recent Activity
+                    </h5>
+                    <span class="badge bg-info">Last 10</span>
+                </div>
+                <div class="card-body">
+                    {% if stats.recent_activities %}
+                        <div class="activity-timeline">
+                            {% for activity in stats.recent_activities %}
+                            <div class="timeline-item">
+                                <div class="timeline-marker {{ 'bg-success' if activity.type == 'task' else 'bg-info' }}">
+                                    <i class="fas {{ activity.icon }} text-white"></i>
+                                </div>
+                                <div class="timeline-content">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <h6 class="mb-1">{{ activity.activity }}</h6>
+                                            <small class="text-muted">
+                                                <i class="fas fa-clock me-1"></i>
+                                                {{ activity.timestamp }}
+                                            </small>
+                                        </div>
+                                        {% if activity.reward %}
+                                        <span class="badge bg-warning">
+                                            <i class="fas fa-coins me-1"></i>+{{ activity.reward }}
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-clock fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No recent activity yet. Start completing tasks!</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Task Category Breakdown -->
+            {% if stats.category_stats %}
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-pie text-success me-2"></i>Task Category Breakdown
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% for cat in stats.category_stats %}
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="text-capitalize">
+                                <i class="fas fa-{{ 'brain' if cat.category == 'mindfulness' else 'book' if cat.category == 'learning' else 'users' if cat.category == 'social' else 'leaf' }} me-2"></i>
+                                {{ cat.category }}
+                            </span>
+                            <span class="badge bg-secondary">{{ cat.count }} tasks</span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-{{ 'info' if cat.category == 'mindfulness' else 'warning' if cat.category == 'learning' else 'primary' if cat.category == 'social' else 'success' }}" 
+                                 role="progressbar" 
+                                 style="width: {{ (cat.count / stats.tasks_completed * 100)|int }}%"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Theme Selection -->
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-palette text-primary me-2"></i>Theme Selection
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3">Choose a color theme that matches your mood and preferences</p>
+                    <div class="row g-3">
+                        {% for theme_name, theme_colors in [
+                            ('nature', ['#4ecdc4', '#45b7d1', '#96ceb4']),
+                            ('sunset', ['#ff6b6b', '#feca57', '#ff9ff3']),
+                            ('ocean', ['#3742fa', '#2f3542', '#40739e']),
+                            ('forest', ['#27ae60', '#2d3436', '#6c5ce7']),
+                            ('lavender', ['#a29bfe', '#fd79a8', '#fdcb6e']),
+                            ('minimal', ['#2d3436', '#636e72', '#ddd'])
+                        ] %}
+                        <div class="col-md-4 col-6">
+                            <div class="theme-card {{ 'active' if stats.user.theme == theme_name else '' }}" data-theme="{{ theme_name }}">
+                                <div class="theme-preview">
+                                    <div class="theme-colors">
+                                        {% for color in theme_colors %}
+                                        <span class="color-dot" style="background: {{ color }};"></span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <h6 class="theme-name">{{ theme_name.title() }}</h6>
+                                {% if stats.user.theme == theme_name %}
+                                <div class="theme-check">
+                                    <i class="fas fa-check-circle text-success"></i>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Column -->
+        <div class="col-lg-4">
+            <!-- Achievements Gallery -->
+            <div class="card mb-4">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-trophy text-warning me-2"></i>Achievements
+                    </h5>
+                    <span class="badge bg-warning">{{ stats.earned_badge_ids|length }}/{{ stats.all_badges|length }}</span>
+                </div>
+                <div class="card-body">
+                    <div class="badges-grid">
+                        {% for badge in stats.all_badges %}
+                        <div class="badge-item {{ 'earned' if badge.id in stats.earned_badge_ids else 'locked' }}" 
+                             data-bs-toggle="tooltip" 
+                             title="{{ badge.description }}">
+                            <div class="badge-icon-wrapper">
+                                <i class="fas {{ badge.icon }} {{ 'text-warning' if badge.id in stats.earned_badge_ids else 'text-muted' }}"></i>
+                            </div>
+                            <small class="badge-name">{{ badge.name }}</small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Mood Tracker Widget -->
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-smile text-info me-2"></i>Mood Overview
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if stats.today_mood %}
+                    <div class="mood-widget text-center mb-3">
+                        <h1 class="display-4 mb-2">{{ stats.today_mood }}/10</h1>
+                        <p class="text-muted mb-0">Today's Mood</p>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-3">
+                        <i class="fas fa-smile fa-3x text-muted mb-2"></i>
+                        <p class="small text-muted mb-3">No mood logged today</p>
+                    </div>
+                    {% endif %}
+                    
+                    <a href="{{ url_for('mood_tracker') }}" class="btn btn-outline-info w-100">
+                        <i class="fas fa-pen me-1"></i>Log Mood
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Quote of the Day -->
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-quote-left text-success me-2"></i>Daily Quote
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <blockquote class="blockquote text-center">
+                        <p class="mb-3 quote-text">"The best time to plant a tree was 20 years ago. The second best time is now."</p>
+                        <footer class="blockquote-footer">
+                            <cite title="Source" class="quote-author">Chinese Proverb</cite>
+                        </footer>
+                    </blockquote>
+                    <button class="btn btn-outline-success btn-sm w-100" onclick="refreshQuote()">
+                        <i class="fas fa-sync me-1"></i>New Quote
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt text-primary me-2"></i>Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('tasks') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-tasks me-2"></i>View Tasks
+                        </a>
+                        <a href="{{ url_for('mood_tracker') }}" class="btn btn-outline-info">
+                            <i class="fas fa-smile me-2"></i>Log Mood
+                        </a>
+                        <a href="{{ url_for('meditations') }}" class="btn btn-outline-success">
+                            <i class="fas fa-brain me-2"></i>Meditate
+                        </a>
+                        <a href="{{ url_for('community') }}" class="btn btn-outline-warning">
+                            <i class="fas fa-users me-2"></i>Community
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div class="modal fade" id="editProfileModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-edit me-2"></i>Edit Profile
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="profileForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="fullName" class="form-label">Full Name</label>
+                        <input type="text" class="form-control" id="fullName" name="full_name" 
+                               value="{{ stats.user.full_name or '' }}" placeholder="Enter your full name">
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" 
+                               value="{{ stats.user.email }}" readonly>
+                        <small class="text-muted">Email cannot be changed</small>
+                    </div>
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username</label>
+                        <input type="text" class="form-control" id="username" 
+                               value="{{ stats.user.username }}" readonly>
+                        <small class="text-muted">Username cannot be changed</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-1"></i>Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Avatar Modal (Placeholder) -->
+<div class="modal fade" id="avatarModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-camera me-2"></i>Change Avatar
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <p class="text-muted mb-4">Avatar upload feature coming soon!</p>
+                <div class="avatar-options">
+                    <div class="row g-3">
+                        {% for i in range(1, 7) %}
+                        <div class="col-4">
+                            <div class="avatar-option">
+                                <i class="fas fa-user-circle fa-4x text-primary"></i>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Initialize tooltips
+var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+    return new bootstrap.Tooltip(tooltipTriggerEl)
+});
+
+// Theme selection
+document.querySelectorAll('.theme-card').forEach(card => {
+    card.addEventListener('click', function() {
+        const theme = this.dataset.theme;
+        
+        // Remove active class from all cards
+        document.querySelectorAll('.theme-card').forEach(c => {
+            c.classList.remove('active');
+            c.querySelector('.theme-check')?.remove();
+        });
+        
+        // Add active class to clicked card
+        this.classList.add('active');
+        
+        // Add checkmark
+        const check = document.createElement('div');
+        check.className = 'theme-check';
+        check.innerHTML = '<i class="fas fa-check-circle text-success"></i>';
+        this.appendChild(check);
+        
+        // Update theme
+        updateTheme(theme);
+    });
+});
+
+function updateTheme(theme) {
+    fetch('/update_theme', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: `theme=${theme}`
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            showAlert('success', 'Theme updated successfully!');
+            document.body.className = `theme-${theme}`;
+        } else {
+            showAlert('danger', 'Failed to update theme');
+        }
+    })
+    .catch(err => {
+        console.error('Error:', err);
+        showAlert('danger', 'An error occurred');
+    });
+}
+
+// Profile form submission
+document.getElementById('profileForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const fullName = document.getElementById('fullName').value;
+    
+    fetch('/update_profile', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ full_name: fullName })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            bootstrap.Modal.getInstance(document.getElementById('editProfileModal')).hide();
+            showAlert('success', 'Profile updated successfully!');
+            setTimeout(() => location.reload(), 1500);
+        } else {
+            showAlert('danger', data.error || 'Failed to update profile');
+        }
+    })
+    .catch(err => {
+        console.error('Error:', err);
+        showAlert('danger', 'An error occurred');
+    });
+});
+
+// Quote refresh
+const quotes = [
+    { text: "The best time to plant a tree was 20 years ago. The second best time is now.", author: "Chinese Proverb" },
+    { text: "Your mental health is a priority. Your happiness is essential. Your self-care is a necessity.", author: "Unknown" },
+    { text: "Progress, not perfection, is the goal.", author: "Unknown" },
+    { text: "Small steps every day lead to big changes over time.", author: "Unknown" },
+    { text: "Be yourself; everyone else is already taken.", author: "Oscar Wilde" },
+    { text: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
+    { text: "Believe you can and you're halfway there.", author: "Theodore Roosevelt" },
+    { text: "It always seems impossible until it's done.", author: "Nelson Mandela" }
+];
+
+function refreshQuote() {
+    const quote = quotes[Math.floor(Math.random() * quotes.length)];
+    document.querySelector('.quote-text').textContent = `"${quote.text}"`;
+    document.querySelector('.quote-author').textContent = quote.author;
+}
+
+// Alert helper
+function showAlert(type, message) {
+    const alert = document.createElement('div');
+    alert.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+    alert.style.top = '20px';
+    alert.style.right = '20px';
+    alert.style.zIndex = '9999';
+    alert.style.minWidth = '300px';
+    alert.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    document.body.appendChild(alert);
+    setTimeout(() => alert.remove(), 5000);
+}
+</script>
+
+<style>
+/* Profile Header */
+.profile-header {
+    border-radius: 1rem;
+    border: none;
+}
+
+.profile-avatar-wrapper {
+    position: relative;
+}
+
+.profile-avatar-circle {
+    position: relative;
+    display: inline-block;
+}
+
+.level-badge {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    transform: translate(25%, 25%);
+}
+
+.stat-mini {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    background: #f8f9fa;
+    border-radius: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.stat-mini:hover {
+    background: #e9ecef;
+    transform: translateY(-2px);
+}
+
+.stat-mini i {
+    font-size: 1.5rem;
+}
+
+.stat-mini small {
+    display: block;
+    color: #6c757d;
+    font-size: 0.75rem;
+}
+
+/* Activity Stats */
+.activity-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 0.75rem;
+    transition: all 0.3s ease;
+}
+
+.activity-stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.stat-icon {
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    font-size: 1.5rem;
+}
+
+.stat-content h3 {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+.stat-content p {
+    margin: 0;
+    font-size: 0.85rem;
+}
+
+/* Activity Timeline */
+.activity-timeline {
+    position: relative;
+    padding-left: 2rem;
+}
+
+.timeline-item {
+    position: relative;
+    padding-bottom: 1.5rem;
+}
+
+.timeline-item:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: -1.5rem;
+    top: 2rem;
+    bottom: 0;
+    width: 2px;
+    background: #e9ecef;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -2rem;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.timeline-content {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.timeline-content:hover {
+    background: #e9ecef;
+    transform: translateX(5px);
+}
+
+/* Badges Gallery */
+.badges-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 1rem;
+}
+
+.badge-item {
+    text-align: center;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.badge-item.earned {
+    background: #fff3cd;
+}
+
+.badge-item.locked {
+    background: #f8f9fa;
+    opacity: 0.6;
+}
+
+.badge-item:hover {
+    transform: scale(1.05);
+}
+
+.badge-icon-wrapper i {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+}
+
+.badge-name {
+    display: block;
+    font-size: 0.75rem;
+}
+
+/* Theme Cards */
+.theme-card {
+    position: relative;
+    cursor: pointer;
+    border: 2px solid #e9ecef;
+    border-radius: 0.75rem;
+    padding: 1rem;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.theme-card:hover {
+    border-color: #0d6efd;
+    transform: translateY(-3px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.theme-card.active {
+    border-color: #198754;
+    background: #f8f9fa;
+}
+
+.theme-preview {
+    width: 100%;
+    height: 60px;
+    background: #f8f9fa;
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.75rem;
+}
+
+.theme-colors {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.color-dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.theme-name {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.theme-check {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    font-size: 1.25rem;
+}
+
+/* Mood Widget */
+.mood-widget {
+    padding: 1rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 0.75rem;
+    color: white;
+}
+
+.mood-widget h1 {
+    color: white;
+}
+
+/* Avatar Options */
+.avatar-option {
+    padding: 1rem;
+    border: 2px solid #e9ecef;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.avatar-option:hover {
+    border-color: #0d6efd;
+    transform: scale(1.05);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .stat-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 1.25rem;
+    }
+    
+    .stat-content h3 {
+        font-size: 1.5rem;
+    }
+    
+    .badges-grid {
+        grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+        gap: 0.5rem;
+    }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,32 @@
+# Sample PDF Placeholder
+
+This is a text file placeholder. To create actual PDFs, you can:
+
+1. **Create PDFs from any document editor:**
+   - Microsoft Word → Save As → PDF
+   - Google Docs → File → Download → PDF
+   - LibreOffice → Export as PDF
+
+2. **Use online tools:**
+   - https://www.canva.com (free PDF creation)
+   - https://www.adobe.com/acrobat/online/word-to-pdf.html
+
+3. **Sample Content Ideas:**
+   - Mindfulness meditation guides
+   - Breathing exercise instructions
+   - Mood tracking worksheets
+   - Gratitude journal templates
+   - Stress management techniques
+   - Sleep hygiene checklists
+   - CBT thought record worksheets
+
+4. **Place your PDF files here:**
+   - static/pdfs/mindfulness-guide.pdf
+   - static/pdfs/stress-management.pdf
+   - static/pdfs/breathing-exercises.pdf
+   - etc.
+
+5. **Update database with:**
+   python add_pdf_library.py add
+
+Then users can unlock and view your PDFs!
